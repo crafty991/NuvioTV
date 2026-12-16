@@ -121,10 +121,21 @@ object DolbyVisionBaseLayerPolicy {
             // way, no intervention from us improves things.
             displayDv -> Decision.NATIVE_DV7
 
-            // Samsung HDR10 fallback (User 3): no DV display but a DV81 decoder is
-            // available. Convert DV7 to DV81 so the decoder emits HDR10. Without this
-            // branch the HEVC base layer fallback fails on some MTK SoCs.
-            // Also fires for Amazon devices on HDR10-only TVs (Karat + HDR10 TV).
+            // HDR10-only display (no DV, no HDR10+) on Amazon/Samsung: play the
+            // HDR10 base layer instead of converting to DV8.1. The converted
+            // DV8.1 output renders black on hybrid DV+HDR10+ streams on Fire TV
+            // Stick 4K Max (2nd Gen) + HDR10-only Samsung monitor (#5009), while
+            // the base layer displays correctly. This relies on the sample
+            // rewriting fixes in PR #4544 so DV/HDR10+ metadata no longer reaches
+            // the decoder on the base-layer path. HDR10+ displays keep converting
+            // below via displayHdr10Family.
+            displayHdr10 && !displayHdr10Plus && (isSamsung || isAmazonFireTv) ->
+                Decision.STRIP_TO_HDR10
+
+            // Samsung HDR10+ fallback: no DV display but an HDR10+ display and a
+            // DV81 decoder are available. Convert DV7 to DV81 so the decoder emits
+            // HDR10/HDR10+. Without this branch the HEVC base layer fallback fails
+            // on some MTK SoCs.
             displayHdr10Family && bridgeReady && codecSupportsDvheSt && (isSamsung || isAmazonFireTv) ->
                 Decision.CONVERT_TO_DV81
 
