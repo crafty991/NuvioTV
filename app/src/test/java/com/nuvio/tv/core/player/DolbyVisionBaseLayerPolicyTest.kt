@@ -239,7 +239,7 @@ class DolbyVisionBaseLayerPolicyTest {
     // ── CONVERT_TO_DV81: HDR10 fallback (Samsung + Amazon) ──
 
     @Test
-    fun `Samsung HDR10-only panel with DV81 decoder and bridge strips to HDR10 base layer`() {
+    fun `Samsung HDR10 panel with DV81 decoder and bridge converts`() {
         val r = resolve(
             displayDv = false,
             displayHdr10 = true,
@@ -247,9 +247,9 @@ class DolbyVisionBaseLayerPolicyTest {
             isSamsung = true,
             bridgeReady = true
         )
-        assertEquals(Decision.STRIP_TO_HDR10, r.decision)
+        assertEquals(Decision.CONVERT_TO_DV81, r.decision)
         assertTrue(r.divertsFromNativeDv7)
-        assertTrue(r.mapToHevc)
+        assertFalse(r.mapToHevc)
     }
 
     @Test
@@ -274,6 +274,18 @@ class DolbyVisionBaseLayerPolicyTest {
             bridgeReady = true
         )
         assertEquals(Decision.STRIP_TO_HDR10, r.decision)
+    }
+
+    @Test
+    fun `Fire TV on HDR10Plus panel with DV81 decoder and bridge converts`() {
+        val r = resolve(
+            displayDv = false,
+            displayHdr10Plus = true,
+            codecSupportsDvheSt = true,
+            isAmazonFireTv = true,
+            bridgeReady = true
+        )
+        assertEquals(Decision.CONVERT_TO_DV81, r.decision)
     }
 
     // ── STRIP_TO_HDR10: Google TV Streamer + Samsung TV (non-intervened) ──
