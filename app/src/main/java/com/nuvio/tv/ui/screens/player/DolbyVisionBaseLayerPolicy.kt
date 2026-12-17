@@ -16,11 +16,16 @@ import android.view.Display
  *  - the display is DV-capable and a Profile-8 decoder is present (Fire TV, Chromecast
  *    with Google TV, etc.);
  *  - the display is DV-capable but the DV decoder is hidden and doesn't advertise Profile 8
- *    (some Amlogic boxes) — convert and let DolbyVisionCodecFallback find the decoder;
- *  - the display is HDR10-only but a DV8.1 decoder exists — convert and let it emit HDR10.
+ *    (some Amlogic boxes) — convert and let DolbyVisionCodecFallback find the decoder.
+  *
+ * For HDR10/HDR10+ displays:
+ *  - Samsung and Amazon devices with a compatible DV8.1 decoder use conversion when
+ *    the bridge is available, except AFTKRT on HDR10-only displays, which uses the
+ *    HEVC base layer for the verified #5009 issue;
+ *  - Xiaomi devices use their dedicated conversion path when the bridge is available;
+ *  - other devices use the HEVC base layer.
  *
- * A true DV7 decoder (e.g. Shield) stays NATIVE_DV7; HDR10-only displays elsewhere strip
- * to the HEVC base layer.
+ * A true DV7 decoder (e.g. Shield) stays NATIVE_DV7.
  */
 object DolbyVisionBaseLayerPolicy {
 
