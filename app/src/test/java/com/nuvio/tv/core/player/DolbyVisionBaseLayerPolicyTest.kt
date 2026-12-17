@@ -274,12 +274,14 @@ class DolbyVisionBaseLayerPolicyTest {
             bridgeReady = true
         )
         assertEquals(Decision.STRIP_TO_HDR10, r.decision)
+        assertTrue(r.mapToHevc)
     }
 
     @Test
     fun `Fire TV on HDR10Plus panel with DV81 decoder and bridge converts`() {
         val r = resolve(
             displayDv = false,
+            displayHdr10 = true,
             displayHdr10Plus = true,
             codecSupportsDvheSt = true,
             isAmazonFireTv = true,
