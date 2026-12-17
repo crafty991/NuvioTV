@@ -20,6 +20,7 @@ class DolbyVisionBaseLayerPolicyTest {
         isAmazonFireTv: Boolean = false,
         isSamsung: Boolean = false,
         isXiaomi: Boolean = false,
+        deviceModel: String = "",
         bridgeReady: Boolean = false,
         apiLevel: Int = 30
     ) = DolbyVisionBaseLayerPolicy.resolveFromCapabilities(
@@ -34,6 +35,7 @@ class DolbyVisionBaseLayerPolicyTest {
         isAmazonFireTv = isAmazonFireTv,
         isSamsung = isSamsung,
         isXiaomi = isXiaomi,
+        deviceModel = deviceModel,
         bridgeReady = bridgeReady,
         apiLevel = apiLevel
     )
@@ -265,16 +267,30 @@ class DolbyVisionBaseLayerPolicyTest {
     }
 
     @Test
-    fun `Fire TV on HDR10-only panel with DV81 decoder and bridge strips to HDR10 base layer`() {
+    fun `Fire TV Stick 4K Max 2nd Gen on HDR10-only panel strips to HDR10 base layer`() {
         val r = resolve(
             displayDv = false,
             displayHdr10 = true,
             codecSupportsDvheSt = true,
             isAmazonFireTv = true,
+            deviceModel = "AFTKRT",
             bridgeReady = true
         )
         assertEquals(Decision.STRIP_TO_HDR10, r.decision)
         assertTrue(r.mapToHevc)
+    }
+
+    @Test
+    fun `Other Fire TV model on HDR10-only panel keeps DV81 conversion`() {
+        val r = resolve(
+            displayDv = false,
+            displayHdr10 = true,
+            codecSupportsDvheSt = true,
+            isAmazonFireTv = true,
+            deviceModel = "AFTKA",
+            bridgeReady = true
+        )
+        assertEquals(Decision.CONVERT_TO_DV81, r.decision)
     }
 
     @Test
@@ -285,6 +301,7 @@ class DolbyVisionBaseLayerPolicyTest {
             displayHdr10Plus = true,
             codecSupportsDvheSt = true,
             isAmazonFireTv = true,
+            deviceModel = "AFTKRT",
             bridgeReady = true
         )
         assertEquals(Decision.CONVERT_TO_DV81, r.decision)
