@@ -53,6 +53,7 @@ object DolbyVisionBaseLayerPolicy {
         val isAmazonFireTv: Boolean,
         val isSamsung: Boolean,
         val isXiaomi: Boolean,
+        val deviceModel: String = "",
         val bridgeReady: Boolean,
         val apiLevel: Int
     ) {
@@ -82,6 +83,7 @@ object DolbyVisionBaseLayerPolicy {
         isAmazonFireTv: Boolean,
         isSamsung: Boolean,
         isXiaomi: Boolean,
+        deviceModel: String = "",
         bridgeReady: Boolean,
         apiLevel: Int
     ): Result {
@@ -121,17 +123,21 @@ object DolbyVisionBaseLayerPolicy {
             // way, no intervention from us improves things.
             displayDv -> Decision.NATIVE_DV7
 
-            // HDR10-only display (no DV, no HDR10+) on Amazon Fire TV: play the
-            // HDR10 base layer instead of converting to DV8.1. The converted
-            // DV8.1 output renders black on hybrid DV+HDR10+ streams on Fire TV
-            // Stick 4K Max (2nd Gen) + HDR10-only Samsung monitor (#5009), while
-            // the base layer displays correctly. This relies on the sample
-            // rewriting fixes in PR #4544 so Dolby Vision RPU/enhancement-layer
-            // data is removed on the base-layer path. HDR10+ SEI removal remains
-            // controlled by the separate Strip HDR10+ Metadata setting.
-            // HDR10+ displays keep converting
-            // below via displayHdr10Family.
-            !displayDv && displayHdr10 && !displayHdr10Plus && isAmazonFireTv ->
+            // HDR10-only display (no DV, no HDR10+) on the verified Fire TV
+            // Stick 4K Max (2nd Gen, Build.MODEL AFTKRT): play the HDR10 base
+            // layer instead of converting to DV8.1. The converted DV8.1 output
+            // renders black on hybrid DV+HDR10+ streams on that model with an
+            // HDR10-only Samsung monitor (#5009), while the base layer displays
+            // correctly. Gated to this model per CONTRIBUTING.md; other Amazon
+            // models keep the previous behavior until verified. This relies on
+            // the sample-rewriting fixes in PR #4544 so Dolby Vision
+            // RPU/enhancement-layer data is removed on the base-layer path.
+            // HDR10+ SEI removal remains controlled by the separate Strip
+            // HDR10+ Metadata setting. Fire TV devices with HDR10+ displays
+            // retain the existing DV8.1 conversion path below when the bridge
+            // is available and the decoder supports DVHE.ST.
+            !displayDv && displayHdr10 && !displayHdr10Plus && isAmazonFireTv &&
+                deviceModel.equals("AFTKRT", ignoreCase = true) ->
                 Decision.STRIP_TO_HDR10
 
             // HDR10+ display fallback: no DV display but an HDR10+ display and a
@@ -166,6 +172,7 @@ object DolbyVisionBaseLayerPolicy {
             isAmazonFireTv = isAmazonFireTv,
             isSamsung = isSamsung,
             isXiaomi = isXiaomi,
+            deviceModel = deviceModel,
             bridgeReady = bridgeReady,
             apiLevel = apiLevel
         )
@@ -177,6 +184,7 @@ object DolbyVisionBaseLayerPolicy {
         val isAmazonFireTv = manufacturer.equals("Amazon", ignoreCase = true)
         val isSamsung = manufacturer.equals("Samsung", ignoreCase = true)
         val isXiaomi = manufacturer.equals("Xiaomi", ignoreCase = true)
+        val deviceModel = Build.MODEL.orEmpty()
 
         if (apiLevel < Build.VERSION_CODES.N) {
             return resolveFromCapabilities(
@@ -191,6 +199,7 @@ object DolbyVisionBaseLayerPolicy {
                 isAmazonFireTv = isAmazonFireTv,
                 isSamsung = isSamsung,
                 isXiaomi = isXiaomi,
+                deviceModel = deviceModel,
                 bridgeReady = bridgeReady,
                 apiLevel = apiLevel
             )
@@ -224,6 +233,7 @@ object DolbyVisionBaseLayerPolicy {
             isAmazonFireTv = isAmazonFireTv,
             isSamsung = isSamsung,
             isXiaomi = isXiaomi,
+            deviceModel = deviceModel,
             bridgeReady = bridgeReady,
             apiLevel = apiLevel
         )
