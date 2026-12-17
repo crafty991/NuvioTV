@@ -126,13 +126,15 @@ object DolbyVisionBaseLayerPolicy {
             // DV8.1 output renders black on hybrid DV+HDR10+ streams on Fire TV
             // Stick 4K Max (2nd Gen) + HDR10-only Samsung monitor (#5009), while
             // the base layer displays correctly. This relies on the sample
-            // rewriting fixes in PR #4544 so DV/HDR10+ metadata no longer reaches
-            // the decoder on the base-layer path. HDR10+ displays keep converting
+            // rewriting fixes in PR #4544 so Dolby Vision RPU/enhancement-layer
+            // data is removed on the base-layer path. HDR10+ SEI removal remains
+            // controlled by the separate Strip HDR10+ Metadata setting.
+            // HDR10+ displays keep converting
             // below via displayHdr10Family.
             !displayDv && displayHdr10 && !displayHdr10Plus && isAmazonFireTv ->
                 Decision.STRIP_TO_HDR10
 
-            // Samsung HDR10+ fallback: no DV display but an HDR10+ display and a
+            // HDR10+ display fallback: no DV display but an HDR10+ display and a
             // DV81 decoder are available. Convert DV7 to DV81 so the decoder emits
             // HDR10/HDR10+. Without this branch the HEVC base layer fallback fails
             // on some MTK SoCs.
